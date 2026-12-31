@@ -1,12 +1,19 @@
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
+import { listStudentsWithTasksForStaff } from "@/lib/tasks";
+import { toCairoDateTimeInputValue } from "@/lib/time";
+import { StaffTasksBoard } from "./staff-tasks-board";
 
 async function AssistantContent() {
   const user = await requireUser(["ASSISTANT"]);
+  const students = await listStudentsWithTasksForStaff(user);
+  const defaultDueAtCairo = toCairoDateTimeInputValue(
+    new Date(Date.now() + 24 * 60 * 60 * 1000),
+  );
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-6 px-4 py-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 px-4 py-6">
       <header className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
         <div>
           <p className="text-xs font-semibold text-[#800020]">لوحة المساعد (Assistant)</p>
@@ -23,9 +30,10 @@ async function AssistantContent() {
         </form>
       </header>
 
-      <section className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-700">
-        مرحبًا بك في صفحة المساعد. سيتم بناء متابعة الطلاب والمهام في المراحل القادمة.
-      </section>
+      <StaffTasksBoard
+        students={students}
+        defaultDueAtCairo={defaultDueAtCairo}
+      />
     </main>
   );
 }

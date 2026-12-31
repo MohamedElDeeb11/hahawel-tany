@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import { listAdminUsers } from "@/lib/admin-users";
 import { requireUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
+import { listStudentsWithTasksForStaff } from "@/lib/tasks";
+import { toCairoDateTimeInputValue } from "@/lib/time";
+import { StaffTasksBoard } from "../assistant/staff-tasks-board";
 import { AdminDashboard } from "./admin-dashboard";
 
 interface AdminPageProps {
@@ -15,6 +18,10 @@ async function AdminContent({ searchParams }: AdminPageProps) {
   const { users, activeAssistants, orphanedStudents } = await listAdminUsers(
     user,
     query,
+  );
+  const studentTasks = await listStudentsWithTasksForStaff(user);
+  const defaultDueAtCairo = toCairoDateTimeInputValue(
+    new Date(Date.now() + 24 * 60 * 60 * 1000),
   );
 
   return (
@@ -42,6 +49,14 @@ async function AdminContent({ searchParams }: AdminPageProps) {
         activeAssistants={activeAssistants}
         orphanedStudents={orphanedStudents}
       />
+
+      <section className="space-y-4 border-t border-zinc-200 pt-6">
+        <h2 className="text-lg font-bold text-[#800020]">متابعة مهام الطلاب</h2>
+        <StaffTasksBoard
+          students={studentTasks}
+          defaultDueAtCairo={defaultDueAtCairo}
+        />
+      </section>
     </main>
   );
 }
