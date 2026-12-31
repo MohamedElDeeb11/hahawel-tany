@@ -12,6 +12,8 @@ import {
   authorizeAndGetSubmissionFilePath,
   closeStudentTask,
   createTaskForStudent,
+  getTaskForPrint,
+  listStudentsWithTasksForStaff,
   reviewStudentTask,
   submitStudentTask,
 } from "./tasks";
@@ -399,5 +401,43 @@ describe("Phase 4 task lifecycle, uploads, and ownership (hahawel_tany_test)", (
 
     const afterFiles = await fs.readdir(tempUploadsDir);
     expect(afterFiles).toEqual(beforeFiles);
+  });
+
+  it("filters out disabled students in staff view and enforces print page permissions", async () => {
+    const ast1Students = await listStudentsWithTasksForStaff(assistant1, testDb);
+    expect(ast1Students.some((s) => s.id === student1.id)).toBe(true);
+    expect(ast1Students.some((s) => s.id === student2.id)).toBe(false);
+    expect(ast1Students.some((s) => s.id === disabledStudent.id)).toBe(false);
+
+    const adminStudents = await listStudentsWithTasksForStaff(admin, testDb);
+    expect(adminStudents.some((s) => s.id === student1.id)).toBe(true);
+    expect(adminStudents.some((s) => s.id === student2.id)).toBe(true);
+    expect(adminStudents.some((s) => s.id === disabledStudent.id)).toBe(false);
+
+    const taskId = createdTaskIds[0];
+    expect(taskId).toBeGreaterThan(0);
+
+    // Allowed: owner student1, assigned assistant1, admin
+    await expect(getTaskForPrint(student1, taskId, testDb)).resolves.toMatchObject({
+      task: { id: taskId },
+      student: { id: student1.id },
+    });
+    await expect(getTaskForPrint(assistant1, taskId, testDb)).resolves.toMatchObject({
+      task: { id: taskId },
+    });
+    await expect(getTaskForPrint(admin, taskId, testDb)).resolves.toMatchObject({
+      task: { id: taskId },
+    });
+
+    // Forbidden: unauthenticated, another student, another assistant
+    await expect(getTaskForPrint(null, taskId, testDb)).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+    });
+    await expect(getTaskForPrint(student2, taskId, testDb)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    await expect(getTaskForPrint(assistant2, taskId, testDb)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
   });
 });

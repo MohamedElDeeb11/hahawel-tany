@@ -549,8 +549,12 @@ export async function listStudentsWithTasksForStaff(
 
   const studentsQuery =
     user.role === "ASSISTANT"
-      ? dbClient.orm.public.User.where({ role: "STUDENT", assistantId: user.id })
-      : dbClient.orm.public.User.where({ role: "STUDENT" });
+      ? dbClient.orm.public.User.where({
+          role: "STUDENT",
+          assistantId: user.id,
+          isActive: true,
+        })
+      : dbClient.orm.public.User.where({ role: "STUDENT", isActive: true });
 
   const students = await studentsQuery
     .select("id", "name", "code", "phone", "isActive", "assistantId")
@@ -666,4 +670,63 @@ export async function authorizeAndGetSubmissionFilePath(
 
   await requireStudentAccess(actor, task.studentId, dbClient);
   return submission.filePath;
+}
+
+export interface PrintableTaskData {
+  task: TaskDto;
+  student: {
+    id: number;
+    name: string;
+    code: string;
+    phone: string | null;
+  };
+  createdByName: string;
+}
+
+export async function getTaskForPrint(
+  actor: AuthUser | null,
+  taskId: number,
+  dbClient: DbClient = db,
+): Promise<PrintableTaskData> {
+  const user = authorizeUser(actor, ["ADMIN", "ASSISTANT", "STUDENT"]);
+
+  if (!Number.isInteger(taskId) || taskId <= 0) {
+    throw new AuthError("NOT_FOUND", "المهمة غير موجودة");
+  }
+
+  const rawTask = await dbClient.orm.public.Task.where({ id: taskId })
+    .select(
+      "id",
+      "studentId",
+      "createdById",
+      "title",
+      "body",
+      "dueAt",
+      "status",
+      "createdAt",
+      "updatedAt",
+    )
+    .first();
+
+  if (!rawTask) {
+    throw new AuthError("NOT_FOUND", "المهمة غير موجودة");
+  }
+
+  await requireStudentAccess(user, rawTask.studentId, dbClient);
+
+  const [student, creator, hydratedTasks] = await Promise.all([
+    dbClient.orm.public.User.where({ id: rawTask.studentId })
+      .select("id", "name", "code", "phone")
+      .firstOrThrow(),
+    dbClient.orm.public.User.where({ id: rawTask.createdById })
+      .select("id", "name")
+      .first(),
+    hydrateTasks([rawTask], dbClient),
+  ]);
+
+  return {
+    task: hydratedTasks[0],
+    student,
+    createdByName: creator?.name ?? "المساعد",
+  };
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isTaskOpen,
   isTaskOverdue,
+  matchesFollowUpFilter,
   validateTransition,
   type TaskStatus,
 } from "./task-rules";
@@ -187,6 +188,33 @@ describe("task-rules transitions", () => {
     expect(isTaskOverdue("APPROVED", past, now)).toBe(false);
     expect(isTaskOverdue("CLOSED", past, now)).toBe(false);
     expect(isTaskOverdue("SENT", future, now)).toBe(false);
+  });
+
+  it("matches follow-up filters consistently with task-rules", () => {
+    const now = new Date("2026-06-01T12:00:00.000Z");
+    const past = new Date("2026-06-01T11:00:00.000Z");
+    const future = new Date("2026-06-01T13:00:00.000Z");
+
+    expect(matchesFollowUpFilter(null, "all", now)).toBe(true);
+    expect(matchesFollowUpFilter(null, "no_task", now)).toBe(true);
+    expect(matchesFollowUpFilter(null, "unsubmitted", now)).toBe(false);
+    expect(matchesFollowUpFilter(null, "pending_review", now)).toBe(false);
+    expect(matchesFollowUpFilter(null, "overdue", now)).toBe(false);
+
+    const sentFuture = { status: "SENT" as const, dueAt: future };
+    expect(matchesFollowUpFilter(sentFuture, "unsubmitted", now)).toBe(true);
+    expect(matchesFollowUpFilter(sentFuture, "overdue", now)).toBe(false);
+    expect(matchesFollowUpFilter(sentFuture, "pending_review", now)).toBe(false);
+
+    const rejectedPast = { status: "REJECTED" as const, dueAt: past };
+    expect(matchesFollowUpFilter(rejectedPast, "unsubmitted", now)).toBe(true);
+    expect(matchesFollowUpFilter(rejectedPast, "overdue", now)).toBe(true);
+    expect(matchesFollowUpFilter(rejectedPast, "no_task", now)).toBe(false);
+
+    const submittedPast = { status: "SUBMITTED" as const, dueAt: past };
+    expect(matchesFollowUpFilter(submittedPast, "pending_review", now)).toBe(true);
+    expect(matchesFollowUpFilter(submittedPast, "unsubmitted", now)).toBe(false);
+    expect(matchesFollowUpFilter(submittedPast, "overdue", now)).toBe(false);
   });
 });
 

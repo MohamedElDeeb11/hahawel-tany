@@ -93,12 +93,22 @@ export function StudentDashboard({
               {openTask.body}
             </p>
 
-            <p className="text-xs text-zinc-500">
-              موعد التسليم (توقيت القاهرة):{" "}
-              <span className="font-medium text-zinc-800">
-                {formatCairoDateTime(new Date(openTask.dueAt))}
-              </span>
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-zinc-500">
+                موعد التسليم (توقيت القاهرة):{" "}
+                <span className="font-medium text-zinc-800">
+                  {formatCairoDateTime(new Date(openTask.dueAt))}
+                </span>
+              </p>
+              <a
+                href={`/tasks/${openTask.id}/print`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl border border-[#800020] px-3 py-1 text-xs font-semibold text-[#800020] hover:bg-[#800020] hover:text-white"
+              >
+                طباعة المهمة
+              </a>
+            </div>
 
             {openTask.status === "REJECTED" && openTask.latestRejectionReason ? (
               <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
@@ -206,11 +216,21 @@ export function StudentDashboard({
                     <h3 className="text-sm font-bold text-zinc-900">
                       {task.title}
                     </h3>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${badge.className}`}
-                    >
-                      {badge.label}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={`/tasks/${task.id}/print`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-semibold text-[#800020] underline"
+                      >
+                        طباعة
+                      </a>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${badge.className}`}
+                      >
+                        {badge.label}
+                      </span>
+                    </div>
                   </div>
                   <p className="text-zinc-600">{task.body}</p>
                   <p className="text-[11px] text-zinc-500">

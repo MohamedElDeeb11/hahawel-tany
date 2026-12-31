@@ -55,6 +55,7 @@ async function AdminContent({ searchParams }: AdminPageProps) {
         <StaffTasksBoard
           students={studentTasks}
           defaultDueAtCairo={defaultDueAtCairo}
+          appUrl={process.env.APP_URL}
         />
       </section>
     </main>

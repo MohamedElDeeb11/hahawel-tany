@@ -2,6 +2,11 @@
 
 import { useActionState, useState } from "react";
 import {
+  FOLLOW_UP_FILTERS,
+  matchesFollowUpFilter,
+  type FollowUpFilter,
+} from "@/lib/task-rules";
+import {
   closeTaskAction,
   createTaskAction,
   reviewTaskAction,
@@ -9,10 +14,12 @@ import {
 } from "@/lib/task-actions";
 import type { StudentWithTaskSummary, TaskDto } from "@/lib/tasks";
 import { formatCairoDateTime } from "@/lib/time";
+import { buildWhatsAppLink } from "@/lib/whatsapp";
 
 interface StaffTasksBoardProps {
   students: StudentWithTaskSummary[];
   defaultDueAtCairo: string;
+  appUrl?: string;
 }
 
 function ActionBanner({ result }: { result: TaskActionResult | null }) {
@@ -66,24 +73,62 @@ function statusBadge(task: TaskDto): { label: string; className: string } {
 export function StaffTasksBoard({
   students,
   defaultDueAtCairo,
+  appUrl,
 }: StaffTasksBoardProps) {
+  const [activeFilter, setActiveFilter] = useState<FollowUpFilter>("all");
+
   if (students.length === 0) {
     return (
       <section className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-center text-sm text-zinc-600">
-        لا يوجد طلاب مسندون إليك حاليًا.
+        لا يوجد طلاب نشطون مسندون إليك حاليًا.
       </section>
     );
   }
 
+  const now = new Date();
+  const filteredStudents = students.filter((s) =>
+    matchesFollowUpFilter(s.openTask, activeFilter, now),
+  );
+
   return (
     <div className="space-y-4">
-      {students.map((student) => (
-        <StudentTaskCard
-          key={student.id}
-          student={student}
-          defaultDueAtCairo={defaultDueAtCairo}
-        />
-      ))}
+      <div className="flex flex-wrap gap-2">
+        {FOLLOW_UP_FILTERS.map((f) => {
+          const count = students.filter((s) =>
+            matchesFollowUpFilter(s.openTask, f.key, now),
+          ).length;
+          const isActive = activeFilter === f.key;
+          return (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => setActiveFilter(f.key)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                isActive
+                  ? "bg-[#800020] text-white"
+                  : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
+              }`}
+            >
+              {f.label} ({count})
+            </button>
+          );
+        })}
+      </div>
+
+      {filteredStudents.length === 0 ? (
+        <section className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-center text-sm text-zinc-600">
+          لا يوجد طلاب ضمن هذا الفلتر حاليًا.
+        </section>
+      ) : (
+        filteredStudents.map((student) => (
+          <StudentTaskCard
+            key={student.id}
+            student={student}
+            defaultDueAtCairo={defaultDueAtCairo}
+            appUrl={appUrl}
+          />
+        ))
+      )}
     </div>
   );
 }
@@ -91,9 +136,11 @@ export function StaffTasksBoard({
 function StudentTaskCard({
   student,
   defaultDueAtCairo,
+  appUrl,
 }: {
   student: StudentWithTaskSummary;
   defaultDueAtCairo: string;
+  appUrl?: string;
 }) {
   const [showHistory, setShowHistory] = useState(false);
   const [showCloseForm, setShowCloseForm] = useState(false);
@@ -113,6 +160,18 @@ function StudentTaskCard({
   );
 
   const openTask = student.openTask;
+  const whatsappResult = buildWhatsAppLink({
+    phone: student.phone,
+    studentName: student.name,
+    openTask: openTask
+      ? {
+          title: openTask.title,
+          status: openTask.status,
+          dueAt: new Date(openTask.dueAt),
+        }
+      : null,
+    appUrl,
+  });
 
   return (
     <article className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm space-y-3">
@@ -131,17 +190,34 @@ function StudentTaskCard({
           ) : null}
         </div>
 
-        {student.historyTasks.length > 0 ? (
-          <button
-            type="button"
-            onClick={() => setShowHistory((v) => !v)}
-            className="rounded-xl border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
-          >
-            {showHistory
-              ? "إخفاء السجل"
-              : `السجل السابق (${student.historyTasks.length})`}
-          </button>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {whatsappResult.ok ? (
+            <a
+              href={whatsappResult.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+            >
+              واتساب
+            </a>
+          ) : (
+            <span className="text-[11px] text-zinc-500">
+              واتساب غير متاح: {whatsappResult.reason}
+            </span>
+          )}
+
+          {student.historyTasks.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setShowHistory((v) => !v)}
+              className="rounded-xl border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+            >
+              {showHistory
+                ? "إخفاء السجل"
+                : `السجل السابق (${student.historyTasks.length})`}
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <ActionBanner result={createState} />
@@ -247,6 +323,15 @@ function StudentTaskCard({
             >
               إغلاق المهمة بسبب
             </button>
+
+            <a
+              href={`/tasks/${openTask.id}/print`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl border border-[#800020] px-3 py-1.5 text-xs font-semibold text-[#800020] hover:bg-[#800020] hover:text-white"
+            >
+              طباعة المهمة
+            </a>
           </div>
 
           {showRejectForm && openTask.status === "SUBMITTED" ? (
@@ -373,13 +458,23 @@ function StudentTaskCard({
                   ({formatCairoDateTime(new Date(t.dueAt))})
                 </span>
               </div>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                  statusBadge(t).className
-                }`}
-              >
-                {statusBadge(t).label}
-              </span>
+              <div className="flex items-center gap-2">
+                <a
+                  href={`/tasks/${t.id}/print`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] font-semibold text-[#800020] underline"
+                >
+                  طباعة
+                </a>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                    statusBadge(t).className
+                  }`}
+                >
+                  {statusBadge(t).label}
+                </span>
+              </div>
             </div>
           ))}
         </div>

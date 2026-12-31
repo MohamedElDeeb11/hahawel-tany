@@ -33,6 +33,7 @@ async function AssistantContent() {
       <StaffTasksBoard
         students={students}
         defaultDueAtCairo={defaultDueAtCairo}
+        appUrl={process.env.APP_URL}
       />
     </main>
   );

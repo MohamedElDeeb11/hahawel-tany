@@ -2,6 +2,24 @@ import type { Role } from "./auth";
 
 export type TaskStatus = "SENT" | "SUBMITTED" | "APPROVED" | "REJECTED" | "CLOSED";
 
+export type FollowUpFilter =
+  | "all"
+  | "unsubmitted"
+  | "pending_review"
+  | "overdue"
+  | "no_task";
+
+export const FOLLOW_UP_FILTERS: readonly {
+  key: FollowUpFilter;
+  label: string;
+}[] = [
+  { key: "all", label: "الكل" },
+  { key: "unsubmitted", label: "لم يسلم" },
+  { key: "pending_review", label: "ينتظر المراجعة" },
+  { key: "overdue", label: "متأخر" },
+  { key: "no_task", label: "بدون مهمة" },
+];
+
 export const OPEN_TASK_STATUSES: readonly TaskStatus[] = [
   "SENT",
   "SUBMITTED",
@@ -88,6 +106,31 @@ export function isTaskOverdue(
     return false;
   }
   return dueAt.getTime() < now.getTime();
+}
+
+export function matchesFollowUpFilter(
+  openTask: { status: TaskStatus; dueAt: Date } | null,
+  filter: FollowUpFilter,
+  now = new Date(),
+): boolean {
+  switch (filter) {
+    case "all":
+      return true;
+    case "no_task":
+      return openTask === null;
+    case "unsubmitted":
+      return (
+        openTask !== null &&
+        (openTask.status === "SENT" || openTask.status === "REJECTED")
+      );
+    case "pending_review":
+      return openTask !== null && openTask.status === "SUBMITTED";
+    case "overdue":
+      return (
+        openTask !== null &&
+        isTaskOverdue(openTask.status, openTask.dueAt, now)
+      );
+  }
 }
 
 export function findTransitionRule(
