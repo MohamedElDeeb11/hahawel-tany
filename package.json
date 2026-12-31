@@ -2,13 +2,15 @@
   "name": "hahawel-tany",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "db:seed": "node src/prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^7.10.1",

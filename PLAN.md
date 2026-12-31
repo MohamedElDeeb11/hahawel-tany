@@ -11,13 +11,13 @@
 **القبول:** `npm run dev` يفتح الصفحة، و`npm run build` ينجح، وPrisma يتصل بقاعدة البيانات.
 
 ## المرحلة 1: قاعدة البيانات
-- [ ] `User(id, name, phone?, code unique, passwordHash, role, isActive, assistantId?, createdAt)`، و`assistantId` للطلاب فقط.
-- [ ] `Session(id, tokenHash unique, userId, expiresAt)`
-- [ ] `Task(id, studentId, createdById, title, body, dueAt, status, createdAt, updatedAt)`
-- [ ] `Submission(id, taskId, note?, filePath?, createdAt)`
-- [ ] `TaskEvent(id, taskId, actorId, fromStatus?, toStatus, reason?, createdAt)`
-- [ ] migration فيها partial unique index على `Task(studentId)` للحالات SENT وSUBMITTED وREJECTED.
-- [ ] seed: أدمن واحد، 2 Assistants، و6 طلاب وهميين. كلمة سر التجربة من `.env`.
+- [x] `User(id, name, phone?, code unique, passwordHash, role, isActive, assistantId?, createdAt)`، و`assistantId` للطلاب فقط.
+- [x] `Session(id, tokenHash unique, userId, expiresAt)`
+- [x] `Task(id, studentId, createdById, title, body, dueAt, status, createdAt, updatedAt)`
+- [x] `Submission(id, taskId, note?, filePath?, createdAt)`
+- [x] `TaskEvent(id, taskId, actorId, fromStatus?, toStatus, reason?, createdAt)`
+- [x] migration فيها partial unique index على `Task(studentId)` للحالات SENT وSUBMITTED وREJECTED.
+- [x] seed: أدمن واحد، 2 Assistants، و6 طلاب وهميين. كلمة سر التجربة من `.env`.
 
 **القبول:** البيانات تظهر في Prisma Studio، وإدخال مهمتين مفتوحتين لنفس الطالب يفشل.
 
@@ -71,3 +71,4 @@
 ## سجل التقدم
 (التاريخ، المرحلة، ما تم، وما تبقى)
 - 2026-12-31 | المرحلة 0 | تم فحص البيئة، إنشاء مشروع Next.js 16 (App Router + TypeScript + Tailwind + ESLint + `src/`)، تثبيت Prisma 8.0.1 وZod وbcrypt وVitest، تشغيل PostgreSQL 16 عبر Docker بـ volume دائم (`hahawel_tany_pgdata`)، إعداد `.env` و`.env.example` و`.gitignore` و`uploads/`، ونجح `dev` و`build` وVitest واتصال القاعدة. | المتبقي: المرحلة 1 (قاعدة البيانات).
+- 2026-12-31 | المرحلة 1 | تم تعريف النماذج والـ enums والـ partial unique index في `src/prisma/contract.prisma` بدون `ON DELETE CASCADE`، وتوليد وتطبيق الـ migration على قاعدتي التطوير والاختبار (`hahawel_tany_test`)، وكتابة `seed.ts` المتكرر بدون تكرار، والتحقق من قيود المهمة المفتوحة والتوقيتات عبر Vitest، وتفعيل `"type": "module"` وإزالة `?schema=public`. | المتبقي: المرحلة 2 (الدخول والصلاحيات).
