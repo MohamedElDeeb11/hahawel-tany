@@ -22,9 +22,9 @@
 **القبول:** البيانات تظهر في Prisma Studio، وإدخال مهمتين مفتوحتين لنفس الطالب يفشل.
 
 ## المرحلة 2: الدخول والصلاحيات
-- [ ] دخول بالكود وكلمة السر، وخروج، وتحديد عدد المحاولات الفاشلة.
-- [ ] `requireUser(roles)` و`requireStudentAccess(user, studentId)` في ملف واحد.
-- [ ] تحويل كل دور لصفحته: `/admin`، `/assistant`، `/student`.
+- [x] دخول بالكود وكلمة السر، وخروج، وتحديد عدد المحاولات الفاشلة.
+- [x] `requireUser(roles)` و`requireStudentAccess(user, studentId)` في ملف واحد.
+- [x] تحويل كل دور لصفحته: `/admin`، `/assistant`، `/student`.
 
 **القبول:** كل دور يدخل صفحته فقط، والحساب المعطل لا يدخل حتى لو عنده جلسة قديمة.
 
@@ -72,3 +72,4 @@
 (التاريخ، المرحلة، ما تم، وما تبقى)
 - 2026-12-31 | المرحلة 0 | تم فحص البيئة، إنشاء مشروع Next.js 16 (App Router + TypeScript + Tailwind + ESLint + `src/`)، تثبيت Prisma 8.0.1 وZod وbcrypt وVitest، تشغيل PostgreSQL 16 عبر Docker بـ volume دائم (`hahawel_tany_pgdata`)، إعداد `.env` و`.env.example` و`.gitignore` و`uploads/`، ونجح `dev` و`build` وVitest واتصال القاعدة. | المتبقي: المرحلة 1 (قاعدة البيانات).
 - 2026-12-31 | المرحلة 1 | تم تعريف النماذج والـ enums والـ partial unique index في `src/prisma/contract.prisma` بدون `ON DELETE CASCADE`، وتوليد وتطبيق الـ migration على قاعدتي التطوير والاختبار (`hahawel_tany_test`)، وكتابة `seed.ts` المتكرر بدون تكرار، والتحقق من قيود المهمة المفتوحة والتوقيتات عبر Vitest، وتفعيل `"type": "module"` وإزالة `?schema=public`. | المتبقي: المرحلة 2 (الدخول والصلاحيات).
+- 2026-12-31 | المرحلة 2 | تم تنفيذ الدخول بالكود وكلمة السر بزمن ثابت ورسالة خطأ موحدة، جلسات 7 أيام بـ `HttpOnly` cookie و`revokeUserSessions`، `requireUser` و`requireStudentAccess` في `src/lib/auth.ts`، وصفحات `/login` و`/admin` و`/assistant` و`/student` بـ RTL، واختبارات Vitest على `hahawel_tany_test`. ملاحظة للمراجعة في المرحلة 7: تخزين محدد المحاولات في الذاكرة يتصفر مع إعادة التشغيل، كما أن القفل حسب الكود يسمح لأي شخص يعرف كود غيره بقفل حسابه 15 دقيقة. | المتبقي: المرحلة 3 (لوحة الأدمن).
