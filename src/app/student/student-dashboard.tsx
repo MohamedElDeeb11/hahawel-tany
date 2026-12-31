@@ -104,7 +104,7 @@ export function StudentDashboard({
                 href={`/tasks/${openTask.id}/print`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-xl border border-[#800020] px-3 py-1 text-xs font-semibold text-[#800020] hover:bg-[#800020] hover:text-white"
+                className="inline-flex min-h-[40px] items-center rounded-xl border border-[#800020] px-3.5 py-2 text-xs font-semibold text-[#800020] hover:bg-[#800020] hover:text-white"
               >
                 طباعة المهمة
               </a>
@@ -152,7 +152,7 @@ export function StudentDashboard({
                 <button
                   type="submit"
                   disabled={submitPending}
-                  className="w-full rounded-xl bg-[#800020] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#660019] disabled:opacity-60"
+                  className="min-h-[44px] w-full rounded-xl bg-[#800020] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#660019] disabled:opacity-60"
                 >
                   {submitPending ? "جاري التسليم..." : "تسليم المهمة"}
                 </button>

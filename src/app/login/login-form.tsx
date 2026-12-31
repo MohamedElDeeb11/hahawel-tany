@@ -55,7 +55,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-[#800020] px-4 py-3 text-base font-semibold text-white transition hover:bg-[#660019] disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-[44px] w-full rounded-xl bg-[#800020] px-4 py-3 text-base font-semibold text-white transition hover:bg-[#660019] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? "جاري الدخول..." : "دخول"}
       </button>

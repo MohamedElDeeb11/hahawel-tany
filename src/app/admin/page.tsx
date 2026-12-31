@@ -3,7 +3,7 @@ import { listAdminUsers } from "@/lib/admin-users";
 import { requireUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
 import { listStudentsWithTasksForStaff } from "@/lib/tasks";
-import { toCairoDateTimeInputValue } from "@/lib/time";
+import { getDefaultDueAtCairoInput } from "@/lib/time";
 import { StaffTasksBoard } from "../assistant/staff-tasks-board";
 import { AdminDashboard } from "./admin-dashboard";
 
@@ -20,9 +20,7 @@ async function AdminContent({ searchParams }: AdminPageProps) {
     query,
   );
   const studentTasks = await listStudentsWithTasksForStaff(user);
-  const defaultDueAtCairo = toCairoDateTimeInputValue(
-    new Date(Date.now() + 24 * 60 * 60 * 1000),
-  );
+  const defaultDueAtCairo = getDefaultDueAtCairoInput();
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 px-4 py-6">

@@ -234,7 +234,7 @@ export function AdminDashboard({
             <button
               type="submit"
               disabled={createPending}
-              className="w-full rounded-xl bg-[#800020] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#660019] disabled:opacity-60"
+              className="min-h-[44px] w-full rounded-xl bg-[#800020] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#660019] disabled:opacity-60"
             >
               {createPending ? "جاري الإضافة..." : "إضافة المستخدم"}
             </button>

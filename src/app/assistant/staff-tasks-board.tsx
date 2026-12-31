@@ -103,7 +103,7 @@ export function StaffTasksBoard({
               key={f.key}
               type="button"
               onClick={() => setActiveFilter(f.key)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+              className={`min-h-[40px] rounded-xl px-3 py-2 text-xs font-semibold transition ${
                 isActive
                   ? "bg-[#800020] text-white"
                   : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
@@ -196,7 +196,7 @@ function StudentTaskCard({
               href={whatsappResult.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="inline-flex min-h-[40px] items-center rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
             >
               واتساب
             </a>
@@ -210,7 +210,7 @@ function StudentTaskCard({
             <button
               type="button"
               onClick={() => setShowHistory((v) => !v)}
-              className="rounded-xl border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              className="min-h-[40px] rounded-xl border border-zinc-300 px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
             >
               {showHistory
                 ? "إخفاء السجل"
