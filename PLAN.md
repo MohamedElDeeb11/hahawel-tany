@@ -3,10 +3,10 @@
 القواعد في `AGENTS.md`. ابدأ بأول مرحلة غير معلمة، ولا تبدأ التالية قبل نجاح اختبار القبول.
 
 ## المرحلة 0: التجهيز
-- [ ] تأكد من وجود Node.js (إصدار LTS) وgit وPostgreSQL (محليًا أو بـ Docker). اشرح تثبيت الناقص حسب نظام التشغيل.
-- [ ] أنشئ مشروع Next.js في الفولدر الحالي (TypeScript, App Router, Tailwind, ESLint, `src/`) مع الحفاظ على `AGENTS.md` و`PLAN.md`.
-- [ ] أضف Prisma وZod وbcrypt وVitest.
-- [ ] `.env` و`.env.example` و`.gitignore` وفولدر `uploads/` المستبعد من git.
+- [x] تأكد من وجود Node.js (إصدار LTS) وgit وPostgreSQL (محليًا أو بـ Docker). اشرح تثبيت الناقص حسب نظام التشغيل.
+- [x] أنشئ مشروع Next.js في الفولدر الحالي (TypeScript, App Router, Tailwind, ESLint, `src/`) مع الحفاظ على `AGENTS.md` و`PLAN.md`.
+- [x] أضف Prisma وZod وbcrypt وVitest.
+- [x] `.env` و`.env.example` و`.gitignore` وفولدر `uploads/` المستبعد من git.
 
 **القبول:** `npm run dev` يفتح الصفحة، و`npm run build` ينجح، وPrisma يتصل بقاعدة البيانات.
 
@@ -70,3 +70,4 @@
 
 ## سجل التقدم
 (التاريخ، المرحلة، ما تم، وما تبقى)
+- 2026-12-31 | المرحلة 0 | تم فحص البيئة، إنشاء مشروع Next.js 16 (App Router + TypeScript + Tailwind + ESLint + `src/`)، تثبيت Prisma 8.0.1 وZod وbcrypt وVitest، تشغيل PostgreSQL 16 عبر Docker بـ volume دائم (`hahawel_tany_pgdata`)، إعداد `.env` و`.env.example` و`.gitignore` و`uploads/`، ونجح `dev` و`build` وVitest واتصال القاعدة. | المتبقي: المرحلة 1 (قاعدة البيانات).
