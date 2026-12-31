@@ -1,12 +1,24 @@
 import { Suspense } from "react";
+import { listAdminUsers } from "@/lib/admin-users";
 import { requireUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
+import { AdminDashboard } from "./admin-dashboard";
 
-async function AdminContent() {
+interface AdminPageProps {
+  searchParams: Promise<{ q?: string }>;
+}
+
+async function AdminContent({ searchParams }: AdminPageProps) {
   const user = await requireUser(["ADMIN"]);
+  const resolvedSearch = await searchParams;
+  const query = typeof resolvedSearch.q === "string" ? resolvedSearch.q : "";
+  const { users, activeAssistants, orphanedStudents } = await listAdminUsers(
+    user,
+    query,
+  );
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-6 px-4 py-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 px-4 py-6">
       <header className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
         <div>
           <p className="text-xs font-semibold text-[#800020]">لوحة الأدمن</p>
@@ -23,14 +35,18 @@ async function AdminContent() {
         </form>
       </header>
 
-      <section className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-700">
-        مرحبًا بك في صفحة الأدمن. سيتم بناء إدارة المستخدمين وتوزيع الطلاب في المرحلة 3.
-      </section>
+      <AdminDashboard
+        currentAdminId={user.id}
+        initialQuery={query}
+        users={users}
+        activeAssistants={activeAssistants}
+        orphanedStudents={orphanedStudents}
+      />
     </main>
   );
 }
 
-export default function AdminPage() {
+export default function AdminPage(props: AdminPageProps) {
   return (
     <Suspense
       fallback={
@@ -39,7 +55,7 @@ export default function AdminPage() {
         </main>
       }
     >
-      <AdminContent />
+      <AdminContent searchParams={props.searchParams} />
     </Suspense>
   );
 }
