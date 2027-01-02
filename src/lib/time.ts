@@ -102,3 +102,7 @@ export function toCairoDateTimeInputValue(date: Date): string {
 export function getDefaultDueAtCairoInput(): string {
   return toCairoDateTimeInputValue(new Date(Date.now() + 24 * 60 * 60 * 1000));
 }
+
+export function getServerNowMs(): number {
+  return Date.now();
+}

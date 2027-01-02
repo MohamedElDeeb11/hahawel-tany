@@ -3,7 +3,7 @@ import { listAdminUsers } from "@/lib/admin-users";
 import { requireUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
 import { listStudentsWithTasksForStaff } from "@/lib/tasks";
-import { getDefaultDueAtCairoInput } from "@/lib/time";
+import { getDefaultDueAtCairoInput, getServerNowMs } from "@/lib/time";
 import { StaffTasksBoard } from "../assistant/staff-tasks-board";
 import { AdminDashboard } from "./admin-dashboard";
 
@@ -21,6 +21,7 @@ async function AdminContent({ searchParams }: AdminPageProps) {
   );
   const studentTasks = await listStudentsWithTasksForStaff(user);
   const defaultDueAtCairo = getDefaultDueAtCairoInput();
+  const serverNowMs = getServerNowMs();
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 px-4 py-6">
@@ -53,6 +54,7 @@ async function AdminContent({ searchParams }: AdminPageProps) {
         <StaffTasksBoard
           students={studentTasks}
           defaultDueAtCairo={defaultDueAtCairo}
+          serverNowMs={serverNowMs}
           appUrl={process.env.APP_URL}
         />
       </section>

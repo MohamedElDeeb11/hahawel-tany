@@ -15,10 +15,12 @@ import {
 import type { StudentWithTaskSummary, TaskDto } from "@/lib/tasks";
 import { formatCairoDateTime } from "@/lib/time";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { TaskCountdown } from "@/components/task-countdown";
 
 interface StaffTasksBoardProps {
   students: StudentWithTaskSummary[];
   defaultDueAtCairo: string;
+  serverNowMs: number;
   appUrl?: string;
 }
 
@@ -73,6 +75,7 @@ function statusBadge(task: TaskDto): { label: string; className: string } {
 export function StaffTasksBoard({
   students,
   defaultDueAtCairo,
+  serverNowMs,
   appUrl,
 }: StaffTasksBoardProps) {
   const [activeFilter, setActiveFilter] = useState<FollowUpFilter>("all");
@@ -125,6 +128,7 @@ export function StaffTasksBoard({
             key={student.id}
             student={student}
             defaultDueAtCairo={defaultDueAtCairo}
+            serverNowMs={serverNowMs}
             appUrl={appUrl}
           />
         ))
@@ -136,10 +140,12 @@ export function StaffTasksBoard({
 function StudentTaskCard({
   student,
   defaultDueAtCairo,
+  serverNowMs,
   appUrl,
 }: {
   student: StudentWithTaskSummary;
   defaultDueAtCairo: string;
+  serverNowMs: number;
   appUrl?: string;
 }) {
   const [showHistory, setShowHistory] = useState(false);
@@ -228,13 +234,21 @@ function StudentTaskCard({
         <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm font-bold text-zinc-900">{openTask.title}</h4>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                statusBadge(openTask).className
-              }`}
-            >
-              {statusBadge(openTask).label}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <TaskCountdown
+                status={openTask.status}
+                createdAt={openTask.createdAt}
+                dueAt={openTask.dueAt}
+                serverNowMs={serverNowMs}
+              />
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  statusBadge(openTask).className
+                }`}
+              >
+                {statusBadge(openTask).label}
+              </span>
+            </div>
           </div>
 
           <p className="whitespace-pre-wrap text-sm text-zinc-700">

@@ -4,10 +4,12 @@ import { useActionState } from "react";
 import { submitTaskAction, type TaskActionResult } from "@/lib/task-actions";
 import type { TaskDto } from "@/lib/tasks";
 import { formatCairoDateTime } from "@/lib/time";
+import { TaskCountdown } from "@/components/task-countdown";
 
 interface StudentDashboardProps {
   openTask: TaskDto | null;
   historyTasks: TaskDto[];
+  serverNowMs: number;
 }
 
 function StatusBanner({ result }: { result: TaskActionResult | null }) {
@@ -55,6 +57,7 @@ function taskStatusLabel(task: TaskDto): { label: string; className: string } {
 export function StudentDashboard({
   openTask,
   historyTasks,
+  serverNowMs,
 }: StudentDashboardProps) {
   const [submitState, submitFormAction, submitPending] = useActionState(
     submitTaskAction,
@@ -80,13 +83,21 @@ export function StudentDashboard({
               <h3 className="text-base font-bold text-zinc-900">
                 {openTask.title}
               </h3>
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  taskStatusLabel(openTask).className
-                }`}
-              >
-                {taskStatusLabel(openTask).label}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <TaskCountdown
+                  status={openTask.status}
+                  createdAt={openTask.createdAt}
+                  dueAt={openTask.dueAt}
+                  serverNowMs={serverNowMs}
+                />
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                    taskStatusLabel(openTask).className
+                  }`}
+                >
+                  {taskStatusLabel(openTask).label}
+                </span>
+              </div>
             </div>
 
             <p className="whitespace-pre-wrap text-sm text-zinc-700">

@@ -2,13 +2,14 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
 import { listStudentsWithTasksForStaff } from "@/lib/tasks";
-import { getDefaultDueAtCairoInput } from "@/lib/time";
+import { getDefaultDueAtCairoInput, getServerNowMs } from "@/lib/time";
 import { StaffTasksBoard } from "./staff-tasks-board";
 
 async function AssistantContent() {
   const user = await requireUser(["ASSISTANT"]);
   const students = await listStudentsWithTasksForStaff(user);
   const defaultDueAtCairo = getDefaultDueAtCairoInput();
+  const serverNowMs = getServerNowMs();
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 px-4 py-6">
@@ -31,6 +32,7 @@ async function AssistantContent() {
       <StaffTasksBoard
         students={students}
         defaultDueAtCairo={defaultDueAtCairo}
+        serverNowMs={serverNowMs}
         appUrl={process.env.APP_URL}
       />
     </main>

@@ -2,11 +2,13 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
 import { getStudentDashboardData } from "@/lib/tasks";
+import { getServerNowMs } from "@/lib/time";
 import { StudentDashboard } from "./student-dashboard";
 
 async function StudentContent() {
   const user = await requireUser(["STUDENT"]);
   const { openTask, historyTasks } = await getStudentDashboardData(user);
+  const serverNowMs = getServerNowMs();
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-6 px-4 py-6">
@@ -26,7 +28,11 @@ async function StudentContent() {
         </form>
       </header>
 
-      <StudentDashboard openTask={openTask} historyTasks={historyTasks} />
+      <StudentDashboard
+        openTask={openTask}
+        historyTasks={historyTasks}
+        serverNowMs={serverNowMs}
+      />
     </main>
   );
 }
